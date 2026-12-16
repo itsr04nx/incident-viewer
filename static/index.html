@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Firm Incident Viewer — Rohan Run Place</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="alternate icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=3" />
+  <script src="https://ui.rohan.run.place/run-ui.js" defer></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { background: var(--rui-bg, #f8fafc); color: var(--rui-text, #0f172a); margin: 0; font-size: 13px; }
+
+    /* Navbar & Dynamic LLDAP Badge */
+    .rui-navbar-brand .rui-user-badge {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 4px 12px 4px 6px;
+      border-radius: 9999px;
+      margin-left: 6px;
+    }
+    .rui-navbar-brand .rui-user-name { color: #ffffff; font-size: 12.5px; font-weight: 700; line-height: 1.15; }
+    .rui-navbar-brand .rui-user-role { color: rgba(255, 255, 255, 0.84); font-size: 10.5px; line-height: 1.15; margin-top: 1px; }
+    .inc-avatar-lg {
+      width: 34px; height: 34px; border-radius: 9999px; object-fit: cover;
+      border: 2px solid rgba(255,255,255,0.68); background: #1d4ed8; flex-shrink: 0;
+    }
+    .inc-avatar-sm {
+      width: 28px; height: 28px; border-radius: 9999px; object-fit: cover;
+      border: 1.5px solid #cbd5e1; background: #eff6ff; flex-shrink: 0;
+    }
+    .inc-avatar-md {
+      width: 42px; height: 42px; border-radius: 9999px; object-fit: cover;
+      border: 2px solid #e2e8f0; background: #eff6ff; flex-shrink: 0;
+    }
+    .inc-nav-svc {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 34px; height: 34px; border-radius: 8px;
+      transition: background .15s ease, transform .12s ease;
+    }
+    .inc-nav-svc:hover { background: rgba(255, 255, 255, 0.18); transform: translateY(-1px); }
+    .inc-nav-svc img { width: 22px; height: 22px; object-fit: contain; border: none; background: transparent; }
+
+    /* Full-width Shell */
+    .inc-wrap { width: 100%; max-width: none; margin: 18px 0 32px; padding: 0 24px; }
+    .inc-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .inc-shell { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 18px; align-items: start; }
+
+    @media (max-width: 1120px) {
+      .inc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .inc-shell { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .inc-wrap { padding: 0 12px; margin: 12px 0 24px; }
+      .inc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .rui-navbar { padding: 10px 14px; flex-wrap: wrap; gap: 10px; }
+      .rui-nav-actions { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+      .hide-sm { display: none; }
+    }
+
+    /* KPI Card */
+    .inc-kpi {
+      background: #fff; border: 1px solid var(--rui-border, #e2e8f0); border-radius: 10px;
+      padding: 13px 16px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    }
+    .inc-kpi-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #64748b; }
+    .inc-kpi-val { font-size: 22px; font-weight: 700; color: #0f172a; margin-top: 3px; line-height: 1.15; }
+    .inc-kpi-sub { font-size: 11.3px; color: #475569; margin-top: 4px; }
+
+    /* Sidebar Links */
+    .inc-side-link {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: 7px; color: var(--rui-text-secondary, #475569);
+      text-decoration: none; font-size: 12.5px; font-weight: 500;
+      border: none; background: transparent; width: 100%; text-align: left; cursor: pointer; font-family: inherit;
+    }
+    .inc-side-link:hover { background: #f1f5f9; color: #0f172a; }
+    .inc-side-link.active { background: #eff6ff; color: #1d4ed8; font-weight: 600; }
+    .inc-side-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .inc-side-ico { width: 18px; height: 18px; object-fit: contain; flex-shrink: 0; border: none; }
+    .inc-count-pill { font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 9999px; background: #f1f5f9; color: #475569; }
+    .inc-side-link.active .inc-count-pill { background: #dbeafe; color: #1d4ed8; }
+
+    /* Toolbar & Table */
+    .inc-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 11px 14px; border-bottom: 1px solid var(--rui-border, #e2e8f0); background: #fcfcfd;
+    }
+    .inc-filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1; min-width: 0; }
+    .inc-search-box { position: relative; flex: 1; min-width: 210px; max-width: 360px; }
+    .inc-search-box svg { position: absolute; left: 9px; top: 8px; color: #94a3b8; pointer-events: none; }
+    .inc-input, .inc-select {
+      height: 31px; padding: 0 10px; border: 1px solid var(--rui-border, #e2e8f0);
+      border-radius: 6px; font-size: 12px; background: #fff; color: #0f172a;
+    }
+    .inc-input { width: 100%; padding-left: 29px; }
+
+    table.inc-tbl { width: 100%; border-collapse: collapse; font-size: 12.3px; }
+    table.inc-tbl th {
+      text-align: left; font-size: 10.8px; text-transform: uppercase; letter-spacing: .04em;
+      color: #64748b; background: #f8fafc; padding: 9px 12px; border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap; user-select: none;
+    }
+    table.inc-tbl th.sortable { cursor: pointer; }
+    table.inc-tbl th.sortable:hover { color: #2563eb; }
+    table.inc-tbl td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    table.inc-tbl tbody tr { cursor: pointer; }
+    table.inc-tbl tbody tr:hover td { background: #f8fafc; }
+
+    .person-chip { display: flex; align-items: center; gap: 8px; min-width: 155px; }
+    .person-name { font-weight: 600; font-size: 12.2px; color: #0f172a; line-height: 1.2; }
+    .person-role { font-size: 10.6px; color: #64748b; line-height: 1.2; margin-top: 1px; }
+
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11.4px; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .b-red { background: #fee2e2; color: #991b1b; }
+    .b-amber { background: #fef3c7; color: #92400e; }
+    .b-blue { background: #dbeafe; color: #1e40af; }
+    .b-green { background: #dcfce7; color: #166534; }
+    .b-slate { background: #f1f5f9; color: #475569; }
+    .b-purple { background: #f3e8ff; color: #6b21a8; }
+
+    /* People Cards Grid */
+    .people-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; padding: 14px; }
+    .person-card {
+      border: 1px solid #e2e8f0; border-radius: 10px; padding: 13px; background: #fff;
+      display: flex; align-items: flex-start; gap: 12px; transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    .person-card:hover { border-color: #2563eb; box-shadow: 0 4px 12px rgba(37,99,235,.08); }
+
+    /* Big Modal */
+    .inc-modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, .56);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1000;
+    }
+    .inc-modal-backdrop.open { display: flex; }
+    .inc-modal {
+      width: 94vw; max-width: 1380px; height: 88vh; background: #fff; border-radius: 12px;
+      box-shadow: 0 24px 64px rgba(15, 23, 42, .28); display: flex; flex-direction: column; overflow: hidden;
+    }
+    .inc-modal-sm { width: 94vw; max-width: 680px; max-height: 90vh; height: auto; }
+    @media (max-width: 680px) { .inc-modal { width: 98vw !important; height: 93vh; } }
+    .inc-modal-head {
+      padding: 14px 18px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; flex-shrink: 0;
+    }
+    .inc-modal-body { padding: 16px 20px; overflow: auto; flex: 1; min-height: 0; }
+    .inc-tabs { display: flex; gap: 4px; border-bottom: 1px solid #e2e8f0; margin-bottom: 14px; }
+    .inc-tab {
+      padding: 8px 14px; font-size: 12.5px; font-weight: 600; color: #64748b; border: none;
+      border-bottom: 2px solid transparent; background: transparent; cursor: pointer; font-family: inherit;
+    }
+    .inc-tab.active { color: #2563eb; border-bottom-color: #2563eb; }
+
+    .report-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 900px) { .report-grid { grid-template-columns: 1fr; } }
+    .report-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 12px 14px; }
+    .report-box h4 { margin: 0 0 8px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: #475569; }
+    .report-md { font-size: 12.6px; line-height: 1.6; color: #1e293b; }
+    .report-md ul, .report-md ol { margin: 4px 0; padding-left: 18px; }
+    .report-md li { margin: 3px 0; }
+    .report-md code { background: #e2e8f0; border-radius: 4px; padding: 1px 5px; font-size: 11.5px; }
+    .report-md pre { background: #0f172a; color: #f8fafc; padding: 12px; border-radius: 8px; overflow: auto; font-size: 11.5px; }
+    .report-md h3, .report-md h4 { margin: 14px 0 6px; color: #0f172a; }
+
+    .btn-sm {
+      height: 30px; padding: 0 11px; border-radius: 6px; font-size: 11.8px; font-weight: 600;
+      border: 1px solid #e2e8f0; background: #fff; color: #0f172a; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; text-decoration: none;
+    }
+    .btn-sm:hover { background: #f1f5f9; }
+    .btn-primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-white-nav { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); color: #fff; }
+    .btn-white-nav:hover { background: rgba(255,255,255,0.26); }
+    .form-ctl { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 12.5px; font-family: inherit; }
+  </style>
+</head>
+<body>
+  <header class="rui-navbar rui-navbar-brand">
+    <a class="rui-brand" href="/">
+      <div class="rui-brand-logo" style="background:rgba(255,255,255,0.16);padding:4px">
+        <img src="/favicon.svg" width="26" height="26" alt="Incident Viewer" style="display:block" />
+      </div>
+      <div>
+        <h1 class="rui-brand-title">Firm Incident Viewer</h1>
+        <p class="rui-brand-sub"><span class="rui-dot rui-dot-success"></span> <span id="hdrStatus">Loading incident archive…</span></p>
+      </div>
+    </a>
+    <div class="rui-nav-actions">
+      <button class="btn-sm btn-white-nav" id="newIncBtn" onclick="openCreateModal()" style="display:none">+ Log Incident</button>
+      <button class="rui-icon-btn rui-icon-btn-nav" onclick="reloadAll()" title="Refresh Incidents &amp; Alerts" aria-label="Refresh">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      </button>
+      <a class="inc-nav-svc" href="https://status.rohan.run.place/" target="_blank" title="System Status"><img src="/icons/status.svg" alt="Status" /></a>
+      <a class="inc-nav-svc" href="https://paperclip.rohan.run.place/" target="_blank" title="Paperclip Orchestrator"><img src="/icons/paperclip.svg" alt="Paperclip" /></a>
+      <a class="inc-nav-svc" href="https://db.rohan.run.place/" target="_blank" title="Firm DB Explorer"><img src="/icons/db.svg" alt="DB Explorer" /></a>
+      <a class="inc-nav-svc" href="https://ai.rohan.run.place/" target="_blank" title="Firm AI Gateway"><img src="/icons/ai-gateway.svg" alt="AI Gateway" /></a>
+      <a class="inc-nav-svc" href="https://jobs.rohan.run.place/" target="_blank" title="Scheduled Jobs"><img src="/icons/jobs.svg" alt="Jobs" /></a>
+      <a class="inc-nav-svc" href="https://internal.rohan.run.place/docs?path=incidents.md" target="_blank" title="Docs Index"><img src="/icons/internal.svg" alt="Docs" /></a>
+      <a class="inc-nav-svc" href="https://auth.rohan.run.place/" target="_blank" title="Authelia Portal"><img src="/icons/myapps.svg" alt="Portal" /></a>
+      <a class="rui-user-badge" id="userBadge" href="https://auth.rohan.run.place/whoami" data-rui-user-badge style="text-decoration:none" title="View Identity &amp; LDAP Profile (WhoAmI)">
+        <img class="inc-avatar-lg rui-avatar-img" id="hdrAvatar" src="/api/avatar/local-admin" alt="Avatar" />
+        <div>
+          <div class="rui-user-name" id="hdrUserName">Loading…</div>
+          <div class="rui-user-role" id="hdrUserRole">LDAP Profile</div>
+        </div>
+      </a>
+    </div>
+  </header>
+
+  <main class="inc-wrap">
+    <section class="inc-kpis" id="kpiGrid"></section>
+
+    <div class="inc-shell">
+      <aside class="rui-sidebar">
+        <div class="rui-sidebar-title">Incident Views</div>
+        <button class="inc-side-link active" id="nav-incidents" onclick="setView('incidents')">
+          <span class="inc-side-left"><img class="inc-side-ico" src="/favicon.svg" alt="" /> All Incidents</span>
+          <span class="inc-count-pill" id="cnt-all">0</span>
+        </button>
+        <button class="inc-side-link" id="nav-open" onclick="setView('open')">
+          <span class="inc-side-left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Open / Monitoring</span>
+          <span class="inc-count-pill" id="cnt-open">0</span>
+        </button>
+        <button class="inc-side-link" id="nav-alerts" onclick="setView('alerts')">
+          <span class="inc-side-left"><img class="inc-side-ico" src="/icons/status.svg" alt="" /> Alert Ingest Stream</span>
+          <span class="inc-count-pill" id="cnt-alerts">0</span>
+        </button>
+        <button class="inc-side-link" id="nav-people" onclick="setView('people')">
+          <span class="inc-side-left"><img class="inc-side-ico" src="/icons/lldap.svg" alt="" /> LDAP Responders</span>
+          <span class="inc-count-pill" id="cnt-people">0</span>
+        </button>
+
+        <div class="rui-sidebar-title" style="margin-top:14px">Severity Filter</div>
+        <button class="inc-side-link" onclick="quickSeverity('')"><span class="inc-side-left">All Severities</span></button>
+        <button class="inc-side-link" onclick="quickSeverity('SEV-1')"><span class="inc-side-left"><span class="badge b-red">SEV-1</span> Critical</span><span class="inc-count-pill" id="cnt-s1">0</span></button>
+        <button class="inc-side-link" onclick="quickSeverity('SEV-2')"><span class="inc-side-left"><span class="badge b-amber">SEV-2</span> Major</span><span class="inc-count-pill" id="cnt-s2">0</span></button>
+        <button class="inc-side-link" onclick="quickSeverity('SEV-3')"><span class="inc-side-left"><span class="badge b-blue">SEV-3</span> Minor</span><span class="inc-count-pill" id="cnt-s3">0</span></button>
+
+        <div class="rui-sidebar-title" style="margin-top:14px">Runbooks &amp; Tools</div>
+        <a class="inc-side-link" href="https://internal.rohan.run.place/docs?path=incidents.md" target="_blank"><span class="inc-side-left"><img class="inc-side-ico" src="/icons/internal.svg" alt="" /> incidents.md Index</span></a>
+        <a class="inc-side-link" href="https://internal.rohan.run.place/docs?path=7-ai-agents/alerting-and-incident-response.md" target="_blank"><span class="inc-side-left"><img class="inc-side-ico" src="/icons/internal.svg" alt="" /> Alerting Runbook</span></a>
+        <a class="inc-side-link" href="https://paperclip.rohan.run.place/" target="_blank"><span class="inc-side-left"><img class="inc-side-ico" src="/icons/paperclip.svg" alt="" /> Paperclip Tasks</span></a>
+        <a class="inc-side-link" href="https://user.rohan.run.place/" target="_blank"><span class="inc-side-left"><img class="inc-side-ico" src="/icons/lldap.svg" alt="" /> LLDAP Admin</span></a>
+      </aside>
+
+      <div style="min-width:0">
+        <!-- INCIDENTS TABLE -->
+        <section id="view-incidents" class="rui-card">
+          <div class="inc-toolbar">
+            <div class="inc-filters">
+              <div class="inc-search-box">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input class="inc-input" id="searchBox" placeholder="Search INC-ID, title, ROH ticket, summary..." oninput="page=1;renderTable()" />
+              </div>
+              <select class="inc-select" id="sevFilter" onchange="page=1;renderTable()">
+                <option value="">All Severities</option>
+                <option value="SEV-1">SEV-1</option>
+                <option value="SEV-2">SEV-2</option>
+                <option value="SEV-3">SEV-3</option>
+              </select>
+              <select class="inc-select" id="statusFilter" onchange="page=1;renderTable()">
+                <option value="">All Statuses</option>
+                <option value="resolved">Resolved</option>
+                <option value="open">Open / Active</option>
+                <option value="monitoring">Monitoring</option>
+                <option value="escalated">Escalated</option>
+              </select>
+              <select class="inc-select" id="ownerFilter" onchange="page=1;renderTable()">
+                <option value="">All Responders</option>
+              </select>
+              <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#475569;cursor:pointer">
+                <input type="checkbox" id="hideDrills" onchange="page=1;renderTable()" /> Hide drills
+              </label>
+            </div>
+            <div style="font-size:11.5px;color:#64748b" id="resultCount"></div>
+          </div>
+
+          <div class="rui-table-wrap">
+            <table class="inc-tbl">
+              <thead>
+                <tr>
+                  <th class="sortable" onclick="setSort('id')">Incident ID ↕</th>
+                  <th class="sortable" onclick="setSort('title')">Title &amp; Summary ↕</th>
+                  <th class="sortable" onclick="setSort('severity')">Severity ↕</th>
+                  <th class="sortable" onclick="setSort('status')">Status ↕</th>
+                  <th>Owner (LDAP Profile)</th>
+                  <th>Paperclip</th>
+                  <th class="sortable" onclick="setSort('detected')">Detected ↕</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="incBody"></tbody>
+            </table>
+          </div>
+
+          <div class="rui-pagination" id="pager" style="padding:10px 14px"></div>
+        </section>
+
+        <!-- ALERT INGEST VIEW -->
+        <section id="view-alerts" class="rui-card" style="display:none">
+          <div class="inc-toolbar">
+            <div><strong>homelab-alert-ingest</strong> — Deduplicated Monitors &amp; Wake Cooldowns</div>
+            <button class="btn-sm" onclick="loadAlerts()">Refresh Stream</button>
+          </div>
+          <div class="rui-table-wrap">
+            <table class="inc-tbl">
+              <thead>
+                <tr>
+                  <th>Target</th>
+                  <th>Source</th>
+                  <th>Severity</th>
+                  <th>Last Status</th>
+                  <th>Events</th>
+                  <th>Paperclip</th>
+                  <th>Last Wake</th>
+                  <th>Last Event</th>
+                </tr>
+              </thead>
+              <tbody id="alertsBody"></tbody>
+            </table>
+          </div>
+          <div style="padding:12px 14px;border-top:1px solid #e2e8f0;font-weight:700;background:#f8fafc">Recent Ingest Events</div>
+          <div class="rui-table-wrap">
+            <table class="inc-tbl">
+              <thead>
+                <tr><th>Time (UTC)</th><th>Source</th><th>Target</th><th>Status</th><th>Action</th><th>Ticket</th><th>Detail</th></tr>
+              </thead>
+              <tbody id="eventsBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- LDAP RESPONDERS DIRECTORY -->
+        <section id="view-people" class="rui-card" style="display:none">
+          <div class="inc-toolbar">
+            <div><strong>LDAP Identity &amp; Responder Directory</strong> — Live LLDAP Avatars &amp; Roles</div>
+            <div style="font-size:11.5px;color:#64748b">Click any profile badge in header to view <a href="https://auth.rohan.run.place/whoami" target="_blank">/whoami</a></div>
+          </div>
+          <div class="people-grid" id="peopleGrid"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- BIG INCIDENT INSPECTION MODAL -->
+  <div class="inc-modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+    <div class="inc-modal" role="dialog" aria-modal="true">
+      <div class="inc-modal-head">
+        <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">
+          <img class="inc-avatar-md" id="mOwnerAvatar" src="/favicon.svg" alt="" />
+          <div style="min-width:0">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="mono" style="font-weight:700;color:#2563eb" id="mId">INC-...</span>
+              <span id="mSevBadge"></span>
+              <span id="mStatusBadge"></span>
+              <span id="mTicketBadge"></span>
+            </div>
+            <h2 style="margin:3px 0 0;font-size:15.5px;font-weight:700;color:#0f172a;line-height:1.25" id="mTitle">...</h2>
+            <div style="font-size:11.5px;color:#64748b;margin-top:2px" id="mMeta"></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <a class="btn-sm" id="mDocsBtn" href="#" target="_blank">Open in Docs</a>
+          <button class="btn-sm" onclick="closeModal()">Close (Esc)</button>
+        </div>
+      </div>
+
+      <div class="inc-modal-body">
+        <div class="inc-tabs">
+          <button class="inc-tab active" id="mtab-report" onclick="switchModalTab('report')">Structured Report</button>
+          <button class="inc-tab" id="mtab-alerts" onclick="switchModalTab('alerts')">Alerts &amp; Paperclip</button>
+          <button class="inc-tab" id="mtab-raw" onclick="switchModalTab('raw')">Raw Markdown &amp; Update</button>
+        </div>
+        <div id="mpane-report"></div>
+        <div id="mpane-alerts" style="display:none"></div>
+        <div id="mpane-raw" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE INCIDENT MODAL -->
+  <div class="inc-modal-backdrop" id="createBackdrop" onclick="if(event.target===this) closeCreateModal()">
+    <div class="inc-modal inc-modal-sm" role="dialog" aria-modal="true">
+      <div class="inc-modal-head">
+        <div>
+          <strong style="font-size:15px">Log New Incident</strong>
+          <div style="font-size:11.5px;color:#64748b">Creates <code>Memory/incidents/INC-YYYY-MM-DD-NN.md</code> &amp; updates <code>incidents.md</code> index</div>
+        </div>
+        <button class="btn-sm" onclick="closeCreateModal()">Close</button>
+      </div>
+      <div class="inc-modal-body">
+        <form onsubmit="submitNewIncident(event)" style="display:grid;gap:10px">
+          <div><label style="font-weight:600;font-size:12px">Title *</label><input class="form-ctl" id="cTitle" required placeholder="e.g., Ingress gateway high latency on a1" /></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+            <div><label style="font-weight:600;font-size:12px">Severity</label>
+              <select class="form-ctl" id="cSev"><option>SEV-1</option><option selected>SEV-2</option><option>SEV-3</option></select>
+            </div>
+            <div><label style="font-weight:600;font-size:12px">Status</label>
+              <select class="form-ctl" id="cStatus"><option>Investigating</option><option>Monitoring</option><option>Resolved</option></select>
+            </div>
+            <div><label style="font-weight:600;font-size:12px">Paperclip Ticket</label><input class="form-ctl" id="cTicket" placeholder="ROH-..." /></div>
+          </div>
+          <div><label style="font-weight:600;font-size:12px">Owner (LDAP / Responder)</label><input class="form-ctl" id="cOwner" placeholder="IT Admin Agent or your name" /></div>
+          <div><label style="font-weight:600;font-size:12px">Summary</label><textarea class="form-ctl" id="cSummary" rows="3"></textarea></div>
+          <div><label style="font-weight:600;font-size:12px">Evidence &amp; Initial Actions</label><textarea class="form-ctl" id="cEvidence" rows="3"></textarea></div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
+            <button type="button" class="btn-sm" onclick="closeCreateModal()">Cancel</button>
+            <button type="submit" class="btn-sm btn-primary">Create Incident File</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let allIncidents = [], stats = {}, peopleList = [], alertsData = {alerts: [], events: []};
+    let meProfile = null, activeSlug = null, activeDetail = null;
+    let curView = 'incidents', page = 1, pageSize = 12, sortKey = 'id', sortAsc = false;
+
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const fmtBytes = b => b < 1024 ? b + ' B' : (b < 1048576 ? (b/1024).toFixed(1) + ' KB' : (b/1048576).toFixed(2) + ' MB');
+    const fmtTs = epoch => !epoch ? '—' : new Date(epoch * 1000).toISOString().slice(0, 19).replace('T', ' ') + ' UTC';
+
+    function sevBadge(s) {
+      const cls = s === 'SEV-1' ? 'b-red' : s === 'SEV-2' ? 'b-amber' : s === 'SEV-3' ? 'b-blue' : 'b-slate';
+      return `<span class="badge ${cls}">${esc(s)}</span>`;
+    }
+    function statusBadge(st, raw) {
+      const cls = st === 'resolved' ? 'b-green' : st === 'escalated' ? 'b-red' : (st === 'monitoring' || st === 'investigating') ? 'b-amber' : 'b-slate';
+      const label = raw || st;
+      return `<span class="badge ${cls}">${esc(label.length > 26 ? label.slice(0,24) + '…' : label)}</span>`;
+    }
+
+    function renderMdLite(md) {
+      if (!md) return '<span style="color:#94a3b8">None recorded</span>';
+      const lines = esc(md).split('\n');
+      let out = [], inUl = false, inPre = false;
+      for (const line of lines) {
+        if (line.trim().startsWith('```')) {
+          if (!inPre) { out.push('<pre><code>'); inPre = true; }
+          else { out.push('</code></pre>'); inPre = false; }
+          continue;
+        }
+        if (inPre) { out.push(line + '\n'); continue; }
+        let h = line.replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        if (/^\s*[-*]\s+/.test(line)) {
+          if (!inUl) { out.push('<ul>'); inUl = true; }
+          out.push('<li>' + h.replace(/^\s*[-*]\s+/, '') + '</li>');
+        } else {
+          if (inUl) { out.push('</ul>'); inUl = false; }
+          if (/^#{1,4}\s+/.test(line)) {
+            out.push('<h4>' + h.replace(/^#{1,4}\s+/, '') + '</h4>');
+          } else if (line.trim() === '---') {
+            out.push('<hr style="border:0;border-top:1px solid #e2e8f0;margin:10px 0">');
+          } else if (line.trim()) {
+            out.push('<p style="margin:4px 0">' + h + '</p>');
+          }
+        }
+      }
+      if (inUl) out.push('</ul>');
+      if (inPre) out.push('</code></pre>');
+      return out.join('');
+    }
+
+    async function api(url, opts) {
+      const r = await fetch(url, opts);
+      if (!r.ok) throw new Error(await r.text());
+      return r.json();
+    }
+
+    async function loadMe() {
+      try {
+        meProfile = await api('/api/me');
+        document.getElementById('hdrUserName').textContent = meProfile.full_name || meProfile.user;
+        document.getElementById('hdrUserRole').textContent = meProfile.role || 'User';
+        document.getElementById('hdrAvatar').src = meProfile.avatar_url || '/favicon.svg';
+        if (meProfile.can_write) document.getElementById('newIncBtn').style.display = 'inline-flex';
+      } catch (e) { console.warn('me err', e); }
+    }
+
+    async function reloadAll() {
+      await Promise.all([loadIncidents(), loadAlerts(), loadPeople()]);
+      if (window.RunUI && RunUI.toast) RunUI.toast('Incidents & alerts refreshed');
+    }
+
+    async function loadIncidents() {
+      const data = await api('/api/incidents');
+      allIncidents = data.incidents || [];
+      stats = data.stats || {};
+      renderKPIs();
+      populateOwners();
+      renderTable();
+      document.getElementById('hdrStatus').textContent = `${stats.total || 0} incidents · ${stats.open || 0} active · ${fmtBytes(stats.index_bytes || 0)} index`;
+      document.getElementById('cnt-all').textContent = stats.total || 0;
+      document.getElementById('cnt-open').textContent = stats.open || 0;
+      document.getElementById('cnt-s1').textContent = (stats.by_severity || {})['SEV-1'] || 0;
+      document.getElementById('cnt-s2').textContent = (stats.by_severity || {})['SEV-2'] || 0;
+      document.getElementById('cnt-s3').textContent = (stats.by_severity || {})['SEV-3'] || 0;
+    }
+
+    async function loadAlerts() {
+      alertsData = await api('/api/alerts');
+      document.getElementById('cnt-alerts').textContent = (alertsData.alerts || []).length;
+      if (curView === 'alerts') renderAlertsView();
+    }
+
+    async function loadPeople() {
+      const d = await api('/api/people');
+      peopleList = d.people || [];
+      document.getElementById('cnt-people').textContent = peopleList.length;
+      if (curView === 'people') renderPeopleView();
+    }
+
+    function renderKPIs() {
+      const bs = stats.by_severity || {};
+      const latest = allIncidents[0];
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="inc-kpi"><div><div class="inc-kpi-lbl">Total Incidents</div><div class="inc-kpi-val">${stats.total || 0}</div><div class="inc-kpi-sub"><span style="color:#16a34a;font-weight:700">${stats.resolved || 0} resolved</span> · ${stats.open || 0} active</div></div><span class="badge b-blue">Indexed</span></div>
+        <div class="inc-kpi"><div><div class="inc-kpi-lbl">Severity Mix</div><div class="inc-kpi-val">${bs['SEV-1'] || 0} <span style="font-size:13px;font-weight:600;color:#dc2626">SEV-1</span></div><div class="inc-kpi-sub">${bs['SEV-2'] || 0} SEV-2 · ${bs['SEV-3'] || 0} SEV-3</div></div><span class="badge b-red">Triage</span></div>
+        <div class="inc-kpi"><div><div class="inc-kpi-lbl">Latest Record</div><div class="inc-kpi-val mono" style="font-size:15px">${latest ? esc(latest.id) : '—'}</div><div class="inc-kpi-sub">${latest ? esc(latest.detected) : 'No records'}</div></div><span class="badge b-slate">Timeline</span></div>
+        <div class="inc-kpi"><div><div class="inc-kpi-lbl">Archive Efficiency</div><div class="inc-kpi-val">${fmtBytes(stats.index_bytes || 0)}</div><div class="inc-kpi-sub">Index size vs ${fmtBytes(stats.archive_bytes || 0)} split files</div></div><span class="badge b-green">Optimized</span></div>
+      `;
+    }
+
+    function populateOwners() {
+      const sel = document.getElementById('ownerFilter');
+      const cur = sel.value;
+      const owners = [...new Set(allIncidents.map(x => (x.owner || {}).full_name || x.owner_raw).filter(Boolean))].sort();
+      sel.innerHTML = '<option value="">All Responders</option>' + owners.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
+      sel.value = cur;
+    }
+
+    function setView(v) {
+      curView = v;
+      ['incidents', 'open', 'alerts', 'people'].forEach(k => {
+        const el = document.getElementById('nav-' + k);
+        if (el) el.classList.toggle('active', k === v);
+      });
+      document.getElementById('view-incidents').style.display = (v === 'incidents' || v === 'open') ? 'block' : 'none';
+      document.getElementById('view-alerts').style.display = v === 'alerts' ? 'block' : 'none';
+      document.getElementById('view-people').style.display = v === 'people' ? 'block' : 'none';
+      if (v === 'open') { document.getElementById('statusFilter').value = 'open'; page = 1; renderTable(); }
+      else if (v === 'incidents') { if (document.getElementById('statusFilter').value === 'open') document.getElementById('statusFilter').value = ''; page = 1; renderTable(); }
+      else if (v === 'alerts') renderAlertsView();
+      else if (v === 'people') renderPeopleView();
+    }
+
+    function quickSeverity(s) { setView('incidents'); document.getElementById('sevFilter').value = s; page = 1; renderTable(); }
+    function setSort(k) { if (sortKey === k) sortAsc = !sortAsc; else { sortKey = k; sortAsc = false; } renderTable(); }
+
+    function filteredIncidents() {
+      const q = (document.getElementById('searchBox').value || '').toLowerCase().trim();
+      const sev = document.getElementById('sevFilter').value;
+      const st = document.getElementById('statusFilter').value;
+      const ow = document.getElementById('ownerFilter').value;
+      const hideDrills = document.getElementById('hideDrills').checked;
+
+      return allIncidents.filter(x => {
+        if (sev && x.severity !== sev) return false;
+        if (st === 'resolved' && x.status !== 'resolved') return false;
+        if (st === 'open' && x.status === 'resolved') return false;
+        if (st && st !== 'open' && st !== 'resolved' && x.status !== st) return false;
+        if (ow && ((x.owner || {}).full_name || x.owner_raw) !== ow) return false;
+        if (hideDrills && x.is_drill) return false;
+        if (q) {
+          const hay = `${x.id} ${x.title} ${x.summary_preview} ${x.primary_issue} ${(x.owner||{}).full_name} ${x.status_raw}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => {
+        const av = String(a[sortKey] || '').toLowerCase();
+        const bv = String(b[sortKey] || '').toLowerCase();
+        return sortAsc ? av.localeCompare(bv) : bv.localeCompare(av);
+      });
+    }
+
+    function renderTable() {
+      const items = filteredIncidents();
+      const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
+      if (page > totalPages) page = totalPages;
+      const slice = items.slice((page - 1) * pageSize, page * pageSize);
+      document.getElementById('resultCount').textContent = `${items.length} of ${allIncidents.length} incidents`;
+
+      document.getElementById('incBody').innerHTML = slice.map(x => {
+        const ow = x.owner || {};
+        const pc = (x.issues || [])[0];
+        return `<tr onclick="openIncident('${esc(x.slug)}')">
+          <td>
+            <div class="mono" style="font-weight:700;color:#2563eb">${esc(x.id)}</div>
+            <div style="font-size:10.5px;color:#64748b">${fmtBytes(x.size_bytes)} · ${x.addenda_count ? x.addenda_count + ' addenda' : 'single log'}</div>
+          </td>
+          <td style="max-width:390px">
+            <div style="font-weight:600;color:#0f172a;line-height:1.3">${esc(x.title)}</div>
+            <div style="font-size:11.2px;color:#64748b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.summary_preview || '')}</div>
+          </td>
+          <td>${sevBadge(x.severity)}</td>
+          <td>${statusBadge(x.status, x.status_raw)}</td>
+          <td>
+            <div class="person-chip">
+              <img class="inc-avatar-sm" src="${esc(ow.avatar_url || '/favicon.svg')}" alt="" />
+              <div>
+                <div class="person-name">${esc(ow.full_name || x.owner_raw)}</div>
+                <div class="person-role">${esc(ow.role || 'Responder')}</div>
+              </div>
+            </div>
+          </td>
+          <td onclick="event.stopPropagation()">
+            ${pc ? `<a class="badge b-slate mono" href="${esc(pc.url)}" target="_blank" style="text-decoration:none">${esc(pc.identifier)}${pc.status ? ' · ' + esc(pc.status) : ''}</a>` : '<span style="color:#94a3b8">—</span>'}
+          </td>
+          <td class="mono" style="white-space:nowrap;font-size:11px">${esc(x.detected)}</td>
+          <td onclick="event.stopPropagation()">
+            <div style="display:flex;gap:5px">
+              <button class="btn-sm" onclick="openIncident('${esc(x.slug)}')">Inspect</button>
+              <a class="btn-sm" href="${esc(x.docs_url)}" target="_blank">Docs</a>
+            </div>
+          </td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="8" style="text-align:center;padding:24px;color:#64748b">No incidents match the current filters</td></tr>';
+
+      document.getElementById('pager').innerHTML = `
+        <div style="font-size:12px;color:#64748b">Page ${page} of ${totalPages}</div>
+        <div class="rui-page-controls">
+          <button class="rui-page-btn" ${page<=1?'disabled':''} onclick="page--;renderTable()">Prev</button>
+          <button class="rui-page-btn" ${page>=totalPages?'disabled':''} onclick="page++;renderTable()">Next</button>
+        </div>
+      `;
+    }
+
+    function renderAlertsView() {
+      document.getElementById('alertsBody').innerHTML = (alertsData.alerts || []).map(a => `
+        <tr>
+          <td><strong>${esc(a.target)}</strong></td>
+          <td><span class="badge b-slate">${esc(a.source)}</span></td>
+          <td>${sevBadge(a.severity)}</td>
+          <td><span class="badge ${a.last_status==='UP'||a.last_status==='CLEAR'?'b-green':'b-amber'}">${esc(a.last_status)}</span></td>
+          <td class="mono">${a.event_count}</td>
+          <td>${a.issue_ident ? `<a class="badge b-blue mono" href="https://paperclip.rohan.run.place/ROH/issues/${esc(a.issue_ident)}" target="_blank" style="text-decoration:none">${esc(a.issue_ident)}</a>` : '—'}</td>
+          <td class="mono">${fmtTs(a.last_wake_at || a.opened_at)}</td>
+          <td class="mono">${fmtTs(a.last_event_at)}</td>
+        </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;padding:20px">No tracked alerts</td></tr>';
+
+      document.getElementById('eventsBody').innerHTML = (alertsData.events || []).slice(0, 60).map(e => `
+        <tr>
+          <td class="mono" style="white-space:nowrap">${fmtTs(e.at)}</td>
+          <td><span class="badge b-slate">${esc(e.source)}</span></td>
+          <td>${esc(e.target)}</td>
+          <td><span class="badge b-slate">${esc(e.status)}</span></td>
+          <td><span class="badge ${e.action==='created'?'b-blue':e.action==='recovery-comment'?'b-green':'b-slate'}">${esc(e.action)}</span></td>
+          <td class="mono">${esc(e.issue_ident || '—')}</td>
+          <td style="max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(e.detail || '')}</td>
+        </tr>`).join('');
+    }
+
+    function renderPeopleView() {
+      const counts = {};
+      for (const inc of allIncidents) {
+        const uid = (inc.owner || {}).user;
+        if (uid) counts[uid] = (counts[uid] || 0) + 1;
+      }
+      document.getElementById('peopleGrid').innerHTML = peopleList.map(p => `
+        <div class="person-card">
+          <img class="inc-avatar-md" src="${esc(p.avatar_url)}" alt="${esc(p.full_name)}" />
+          <div style="min-width:0;flex:1">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+              <strong style="font-size:13.5px">${esc(p.full_name)}</strong>
+              <span class="badge ${p.is_agent?'b-purple':'b-blue'}">${p.is_agent?'AI Agent':'Human'}</span>
+            </div>
+            <div style="font-size:11.5px;color:#2563eb;font-weight:600;margin-top:2px">${esc(p.role)}</div>
+            <div class="mono" style="font-size:11px;color:#64748b;margin-top:3px">${esc(p.email)}</div>
+            ${p.persona ? `<div style="font-size:11.2px;color:#475569;margin-top:5px">${esc(p.persona)}</div>` : ''}
+            <div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap">
+              <span class="badge b-slate">${counts[p.user] || 0} owned incidents</span>
+              ${(p.groups || []).filter(g => !g.startsWith('lldap_') && g !== 'users').slice(0,3).map(g => `<span class="badge b-slate">${esc(g)}</span>`).join('')}
+            </div>
+          </div>
+        </div>`).join('');
+    }
+
+    async function openIncident(slug) {
+      activeSlug = slug;
+      activeDetail = await api('/api/incidents/' + encodeURIComponent(slug));
+      const ow = activeDetail.owner || {};
+      document.getElementById('mOwnerAvatar').src = ow.avatar_url || '/favicon.svg';
+      document.getElementById('mId').textContent = activeDetail.id;
+      document.getElementById('mTitle').textContent = activeDetail.title;
+      document.getElementById('mSevBadge').innerHTML = sevBadge(activeDetail.severity);
+      document.getElementById('mStatusBadge').innerHTML = statusBadge(activeDetail.status, activeDetail.status_raw);
+      const pc = (activeDetail.issues || [])[0];
+      document.getElementById('mTicketBadge').innerHTML = pc ? `<a class="badge b-slate mono" href="${esc(pc.url)}" target="_blank" style="text-decoration:none">${esc(pc.identifier)}</a>` : '';
+      document.getElementById('mMeta').textContent = `Owner: ${ow.full_name || activeDetail.owner_raw} (${ow.role || 'Responder'}) · Detected: ${activeDetail.detected} · Resolved: ${activeDetail.resolved}`;
+      document.getElementById('mDocsBtn').href = activeDetail.docs_url;
+
+      switchModalTab('report');
+      renderModalContent();
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function renderModalContent() {
+      const d = activeDetail;
+      document.getElementById('mpane-report').innerHTML = `
+        <div class="report-grid">
+          <div class="report-box"><h4>Summary</h4><div class="report-md">${renderMdLite(d.summary)}</div></div>
+          <div class="report-box"><h4>Impact</h4><div class="report-md">${renderMdLite(d.impact)}</div></div>
+          <div class="report-box"><h4>Root Cause</h4><div class="report-md">${renderMdLite(d.root_cause)}</div></div>
+          <div class="report-box"><h4>Remediation</h4><div class="report-md">${renderMdLite(d.remediation)}</div></div>
+        </div>
+        <div class="report-box"><h4>Full Incident Log (${esc(d.filename)})</h4><div class="report-md">${renderMdLite(d.raw_markdown)}</div></div>
+      `;
+
+      const issHtml = (d.issues || []).map(i => `
+        <div class="report-box" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px">
+          <div style="display:flex;align-items:center;gap:10px">
+            ${i.assignee ? `<img class="inc-avatar-sm" src="${esc(i.assignee.avatar_url)}" alt="" />` : ''}
+            <div>
+              <div><strong class="mono">${esc(i.identifier)}</strong> ${i.status ? `<span class="badge b-slate">${esc(i.status)}</span>` : ''}</div>
+              <div style="font-size:12px;color:#475569">${esc(i.title || 'Linked Paperclip ticket')} ${i.assignee ? '· ' + esc(i.assignee.full_name) : ''}</div>
+            </div>
+          </div>
+          <a class="btn-sm" href="${esc(i.url)}" target="_blank">Open in Paperclip</a>
+        </div>`).join('') || '<div class="report-box">No linked Paperclip tickets found</div>';
+
+      const alHtml = (d.related_alerts || []).map(a => `
+        <div class="report-box" style="margin-bottom:8px">
+          <strong>${esc(a.target)}</strong> (${esc(a.source)}) — ${sevBadge(a.severity)} <span class="badge b-slate">${esc(a.last_status)}</span>
+          <div class="mono" style="margin-top:4px;font-size:11px;color:#64748b">Events: ${a.event_count} · Opened: ${fmtTs(a.opened_at)} · Last wake: ${fmtTs(a.last_wake_at)}</div>
+        </div>`).join('') || '<div class="report-box">No matching active ingest record in alerts.db</div>';
+
+      document.getElementById('mpane-alerts').innerHTML = `<h4 style="margin:0 0 8px">Linked Paperclip Issues</h4>${issHtml}<h4 style="margin:14px 0 8px">Related Alert Ingest Records</h4>${alHtml}`;
+
+      const writeBox = (meProfile && meProfile.can_write) ? `
+        <form onsubmit="submitAddendum(event)" class="report-box" style="margin-bottom:14px">
+          <h4>Add Addendum / Update Status (Logged under ${esc(meProfile.full_name)} · ${esc(meProfile.role)})</h4>
+          <div style="display:grid;gap:8px">
+            <select class="form-ctl" id="aStatus" style="max-width:240px">
+              <option value="">Keep current status (${esc(d.status_raw)})</option>
+              <option value="Investigating">Investigating</option>
+              <option value="Monitoring">Monitoring</option>
+              <option value="Mitigated">Mitigated</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+            <textarea class="form-ctl" id="aNote" rows="3" placeholder="Enter verification notes, actions taken, or resolution evidence..."></textarea>
+            <div><button class="btn-sm btn-primary" type="submit">Save Addendum to ${esc(d.filename)}</button></div>
+          </div>
+        </form>` : '';
+
+      document.getElementById('mpane-raw').innerHTML = `${writeBox}<pre class="report-md" style="background:#0f172a;color:#f8fafc;padding:14px;border-radius:9px;overflow:auto">${esc(d.raw_markdown)}</pre>`;
+    }
+
+    function switchModalTab(t) {
+      ['report', 'alerts', 'raw'].forEach(k => {
+        document.getElementById('mtab-' + k).classList.toggle('active', k === t);
+        document.getElementById('mpane-' + k).style.display = k === t ? 'block' : 'none';
+      });
+    }
+
+    async function submitAddendum(e) {
+      e.preventDefault();
+      const note = document.getElementById('aNote').value.trim();
+      const status = document.getElementById('aStatus').value;
+      if (!note && !status) return;
+      await api(`/api/incidents/${encodeURIComponent(activeSlug)}/addendum`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ note, status })
+      });
+      await loadIncidents();
+      await openIncident(activeSlug);
+    }
+
+    function openCreateModal() { document.getElementById('createBackdrop').classList.add('open'); }
+    function closeCreateModal() { document.getElementById('createBackdrop').classList.remove('open'); }
+    async function submitNewIncident(e) {
+      e.preventDefault();
+      const res = await api('/api/incidents', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          title: document.getElementById('cTitle').value,
+          severity: document.getElementById('cSev').value,
+          status: document.getElementById('cStatus').value,
+          ticket: document.getElementById('cTicket').value,
+          owner: document.getElementById('cOwner').value,
+          summary: document.getElementById('cSummary').value,
+          evidence: document.getElementById('cEvidence').value,
+        })
+      });
+      closeCreateModal();
+      await loadIncidents();
+      if (res.slug) await openIncident(res.slug);
+    }
+
+    function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closeCreateModal(); } });
+    window.addEventListener('DOMContentLoaded', async () => { await loadMe(); await reloadAll(); });
+  </script>
+</body>
+</html>
