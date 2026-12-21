@@ -588,8 +588,10 @@ class Handler(BaseHTTPRequestHandler):
         path = parsed.path
 
         if path in ("/health", "/api/health"):
-            snap = list_all_incidents()
-            self._send_json(200, {"status": "ok", "service": "homelab-incident-viewer", "incidents": snap["stats"]["total"]})
+            count = 0
+            if os.path.isdir(INCIDENTS_DIR):
+                count = sum(1 for f in os.listdir(INCIDENTS_DIR) if f.endswith(".md") and not f.startswith("."))
+            self._send_json(200, {"status": "ok", "service": "homelab-incident-viewer", "incidents": count})
             return
 
         if path in ("/favicon.svg", "/favicon.ico"):
