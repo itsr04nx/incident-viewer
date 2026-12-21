@@ -176,6 +176,8 @@
     .btn-white-nav:hover { background: rgba(255,255,255,0.26); }
     .form-ctl { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 12.5px; font-family: inherit; }
   </style>
+  <link rel="stylesheet" href="https://ui.rohan.run.place/run-ui-loader.css?v=20261219">
+  <script src="https://ui.rohan.run.place/run-ui-loader.js?v=20261219" defer></script>
 </head>
 <body>
   <header class="rui-navbar rui-navbar-brand">
@@ -211,7 +213,7 @@
   </header>
 
   <main class="inc-wrap">
-    <section class="inc-kpis" id="kpiGrid"></section>
+    <section class="inc-kpis" id="kpiGrid" aria-busy="true"><div class="rui-skel rui-skel-card"></div><div class="rui-skel rui-skel-card"></div><div class="rui-skel rui-skel-card"></div><div class="rui-skel rui-skel-card"></div></section>
 
     <div class="inc-shell">
       <aside class="rui-sidebar">
@@ -292,7 +294,14 @@
                   <th>Actions</th>
                 </tr>
               </thead>
-              <tbody id="incBody"></tbody>
+              <tbody id="incBody" aria-busy="true">
+                <tr aria-hidden="true"><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td></tr>
+                <tr aria-hidden="true"><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td></tr>
+                <tr aria-hidden="true"><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td></tr>
+                <tr aria-hidden="true"><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td></tr>
+                <tr aria-hidden="true"><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td></tr>
+                <tr aria-hidden="true"><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td></tr>
+              </tbody>
             </table>
           </div>
 
@@ -319,7 +328,12 @@
                   <th>Last Event</th>
                 </tr>
               </thead>
-              <tbody id="alertsBody"></tbody>
+              <tbody id="alertsBody" aria-busy="true">
+                <tr aria-hidden="true"><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td></tr>
+                <tr aria-hidden="true"><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td></tr>
+                <tr aria-hidden="true"><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td></tr>
+                <tr aria-hidden="true"><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td></tr>
+              </tbody>
             </table>
           </div>
           <div style="padding:12px 14px;border-top:1px solid #e2e8f0;font-weight:700;background:#f8fafc">Recent Ingest Events</div>
@@ -339,7 +353,7 @@
             <div><strong>LDAP Identity &amp; Responder Directory</strong> — Live LLDAP Avatars &amp; Roles</div>
             <div style="font-size:11.5px;color:#64748b">Click any profile badge in header to view <a href="https://auth.rohan.run.place/whoami" target="_blank">/whoami</a></div>
           </div>
-          <div class="people-grid" id="peopleGrid"></div>
+          <div class="people-grid" id="peopleGrid" aria-busy="true"><div class="rui-skel rui-skel-card"></div><div class="rui-skel rui-skel-card"></div><div class="rui-skel rui-skel-card"></div><div class="rui-skel rui-skel-card"></div></div>
         </section>
       </div>
     </div>
