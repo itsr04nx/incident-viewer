@@ -6,8 +6,9 @@
   <title>Firm Incident Viewer — Rohan Run Place</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="alternate icon" href="/favicon.ico" />
-  <link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=3" />
-  <script src="https://ui.rohan.run.place/run-ui.js" defer></script>
+  <link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=20261221_global" />
+  <script>(function(){try{var c=document.cookie,s=c.indexOf("rui_theme=dark")!==-1?"dark":c.indexOf("rui_theme=light")!==-1?"light":localStorage.getItem("rui-theme"),t=(s==="dark"||s==="light")?s:(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+  <script src="https://ui.rohan.run.place/run-ui.js?v=20261221_global" defer></script>
   <style>
     * { box-sizing: border-box; }
     body { background: var(--rui-bg, #f8fafc); color: var(--rui-text, #0f172a); margin: 0; font-size: 13px; }
@@ -175,6 +176,16 @@
     .btn-white-nav { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); color: #fff; }
     .btn-white-nav:hover { background: rgba(255,255,255,0.26); }
     .form-ctl { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 12.5px; font-family: inherit; }
+  
+    html[data-theme="dark"] .inc-card,
+    html[data-theme="dark"] .inc-modal,
+    html[data-theme="dark"] .inc-sidebar,
+    html[data-theme="dark"] .inc-kpi,
+    html[data-theme="dark"] .inc-panel {
+      background: var(--rui-surface) !important;
+      border-color: var(--rui-border) !important;
+      color: var(--rui-text) !important;
+    }
   </style>
   <link rel="stylesheet" href="https://ui.rohan.run.place/run-ui-loader.css?v=20261219">
   <script src="https://ui.rohan.run.place/run-ui-loader.js?v=20261219" defer></script>
