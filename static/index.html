@@ -186,6 +186,89 @@
       border-color: var(--rui-border) !important;
       color: var(--rui-text) !important;
     }
+  
+    /* Matte Black Fix v2 — incident-viewer */
+    html[data-theme="dark"] .inc-kpi,
+    html[data-theme="dark"] .person-card,
+    html[data-theme="dark"] .inc-modal,
+    html[data-theme="dark"] .inc-panel,
+    html[data-theme="dark"] .inc-sidebar {
+      background: var(--rui-surface, #0c0c10) !important;
+      border-color: var(--rui-border, #22222c) !important;
+      color: var(--rui-text, #f4f4f6) !important;
+    }
+    html[data-theme="dark"] .inc-kpi-val,
+    html[data-theme="dark"] .person-name,
+    html[data-theme="dark"] .report-md h3,
+    html[data-theme="dark"] .report-md h4,
+    html[data-theme="dark"] #mTitle,
+    html[data-theme="dark"] table.inc-tbl td div[style*="#0f172a"] {
+      color: var(--rui-text, #f4f4f6) !important;
+    }
+    html[data-theme="dark"] .inc-kpi-sub,
+    html[data-theme="dark"] .report-box h4,
+    html[data-theme="dark"] .report-md,
+    html[data-theme="dark"] div[style*="#475569"],
+    html[data-theme="dark"] label[style*="#475569"] {
+      color: var(--rui-text-secondary, #c2c2cc) !important;
+    }
+    html[data-theme="dark"] .inc-side-link { color: var(--rui-text-secondary, #c2c2cc) !important; }
+    html[data-theme="dark"] .inc-side-link:hover {
+      background: var(--rui-surface-subtle, #141419) !important;
+      color: var(--rui-text, #f4f4f6) !important;
+    }
+    html[data-theme="dark"] .inc-count-pill,
+    html[data-theme="dark"] .b-slate {
+      background: var(--rui-surface-subtle, #141419) !important;
+      color: var(--rui-text-secondary, #c2c2cc) !important;
+      border: 1px solid var(--rui-border, #22222c) !important;
+    }
+    html[data-theme="dark"] table.inc-tbl thead th {
+      background: var(--rui-surface-subtle, #141419) !important;
+      color: var(--rui-text-muted, #8a8a98) !important;
+      border-bottom-color: var(--rui-border, #22222c) !important;
+    }
+    html[data-theme="dark"] table.inc-tbl tbody td {
+      background: transparent !important;
+      color: var(--rui-text, #f4f4f6) !important;
+      border-bottom-color: var(--rui-border, #22222c) !important;
+    }
+    html[data-theme="dark"] table.inc-tbl tbody tr:hover td {
+      background: var(--rui-surface-hover, #1b1b22) !important;
+    }
+    html[data-theme="dark"] .btn-sm {
+      background: var(--rui-surface-subtle, #141419) !important;
+      border-color: var(--rui-border, #22222c) !important;
+      color: var(--rui-text, #f4f4f6) !important;
+    }
+    html[data-theme="dark"] .btn-sm:hover {
+      background: var(--rui-surface-hover, #1b1b22) !important;
+      border-color: var(--rui-border-hover, #323240) !important;
+    }
+    html[data-theme="dark"] .inc-modal-head,
+    html[data-theme="dark"] .report-box,
+    html[data-theme="dark"] div[style*="background:#f8fafc"] {
+      background: var(--rui-surface-subtle, #141419) !important;
+      border-color: var(--rui-border, #22222c) !important;
+      color: var(--rui-text, #f4f4f6) !important;
+    }
+    html[data-theme="dark"] .report-md code {
+      background: var(--rui-code-bg, #09090c) !important;
+      color: var(--rui-text, #f4f4f6) !important;
+    }
+    html[data-theme="dark"] .inc-tabs { border-bottom-color: var(--rui-border, #22222c) !important; }
+    html[data-theme="dark"] input,
+    html[data-theme="dark"] select {
+      background: var(--rui-code-bg, #09090c) !important;
+      border-color: var(--rui-border, #22222c) !important;
+      color: var(--rui-text, #f4f4f6) !important;
+    }
+    html[data-theme="dark"] .inc-sev-sev1,
+    html[data-theme="dark"] .b-sev1 { background: var(--rui-danger-bg) !important; color: var(--rui-danger) !important; }
+    html[data-theme="dark"] .b-sev2 { background: var(--rui-warning-bg) !important; color: var(--rui-warning) !important; }
+    html[data-theme="dark"] .b-resolved,
+    html[data-theme="dark"] .b-green { background: var(--rui-success-bg) !important; color: var(--rui-success) !important; }
+    
   </style>
   <link rel="stylesheet" href="https://ui.rohan.run.place/run-ui-loader.css?v=20261219">
   <script src="https://ui.rohan.run.place/run-ui-loader.js?v=20261219" defer></script>
