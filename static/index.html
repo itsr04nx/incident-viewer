@@ -4,8 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Firm Incident Viewer — Rohan Run Place</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="alternate icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="https://ui.rohan.run.place/brand/assets/incidents/favicon-32.png">
+  <link rel="icon" type="image/x-icon" href="https://ui.rohan.run.place/brand/assets/incidents/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="https://ui.rohan.run.place/brand/assets/incidents/apple-touch-icon.png">
   <link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=20261221_global" />
   <script>(function(){try{var c=document.cookie,s=c.indexOf("rui_theme=dark")!==-1?"dark":c.indexOf("rui_theme=light")!==-1?"light":localStorage.getItem("rui-theme"),t=(s==="dark"||s==="light")?s:(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
   <script src="https://ui.rohan.run.place/run-ui.js?v=20261221_global" defer></script>
@@ -277,7 +278,7 @@
   <header class="rui-navbar rui-navbar-brand">
     <a class="rui-brand" href="/">
       <div class="rui-brand-logo" style="background:rgba(255,255,255,0.16);padding:4px">
-        <img src="/favicon.svg" width="26" height="26" alt="Incident Viewer" style="display:block" />
+        <img src="https://ui.rohan.run.place/brand/assets/incidents/icon-128.png" width="26" height="26" alt="Incident Viewer" style="display:block" />
       </div>
       <div>
         <h1 class="rui-brand-title">Firm Incident Viewer</h1>
@@ -289,13 +290,13 @@
       <button class="rui-icon-btn rui-icon-btn-nav" onclick="reloadAll()" title="Refresh Incidents &amp; Alerts" aria-label="Refresh">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
       </button>
-      <a class="inc-nav-svc" href="https://status.rohan.run.place/" target="_blank" title="System Status"><img src="/icons/status.svg" alt="Status" /></a>
-      <a class="inc-nav-svc" href="https://paperclip.rohan.run.place/" target="_blank" title="Paperclip Orchestrator"><img src="/icons/paperclip.svg" alt="Paperclip" /></a>
-      <a class="inc-nav-svc" href="https://db.rohan.run.place/" target="_blank" title="Firm DB Explorer"><img src="/icons/db.svg" alt="DB Explorer" /></a>
-      <a class="inc-nav-svc" href="https://ai.rohan.run.place/" target="_blank" title="Firm AI Gateway"><img src="/icons/ai-gateway.svg" alt="AI Gateway" /></a>
-      <a class="inc-nav-svc" href="https://jobs.rohan.run.place/" target="_blank" title="Scheduled Jobs"><img src="/icons/jobs.svg" alt="Jobs" /></a>
-      <a class="inc-nav-svc" href="https://internal.rohan.run.place/docs?path=incidents.md" target="_blank" title="Docs Index"><img src="/icons/internal.svg" alt="Docs" /></a>
-      <a class="inc-nav-svc" href="https://auth.rohan.run.place/" target="_blank" title="Authelia Portal"><img src="/icons/myapps.svg" alt="Portal" /></a>
+      <a class="inc-nav-svc" href="https://status.rohan.run.place/" target="_blank" title="System Status"><img src="https://ui.rohan.run.place/brand/assets/status/icon-128.png" alt="Status" /></a>
+      <a class="inc-nav-svc" href="https://paperclip.rohan.run.place/" target="_blank" title="Paperclip Orchestrator"><img src="https://ui.rohan.run.place/brand/assets/paperclip/icon-128.png" alt="Paperclip" /></a>
+      <a class="inc-nav-svc" href="https://db.rohan.run.place/" target="_blank" title="Firm DB Explorer"><img src="https://ui.rohan.run.place/brand/assets/db/icon-128.png" alt="DB Explorer" /></a>
+      <a class="inc-nav-svc" href="https://ai.rohan.run.place/" target="_blank" title="Firm AI Gateway"><img src="https://ui.rohan.run.place/brand/assets/ai-gateway/icon-128.png" alt="AI Gateway" /></a>
+      <a class="inc-nav-svc" href="https://jobs.rohan.run.place/" target="_blank" title="Scheduled Jobs"><img src="https://ui.rohan.run.place/brand/assets/jobs/icon-128.png" alt="Jobs" /></a>
+      <a class="inc-nav-svc" href="https://internal.rohan.run.place/docs?path=incidents.md" target="_blank" title="Docs Index"><img src="https://ui.rohan.run.place/brand/assets/internal/icon-128.png" alt="Docs" /></a>
+      <a class="inc-nav-svc" href="https://auth.rohan.run.place/" target="_blank" title="Authelia Portal"><img src="https://ui.rohan.run.place/brand/assets/myapps/icon-128.png" alt="Portal" /></a>
       <a class="rui-user-badge" id="userBadge" href="https://auth.rohan.run.place/whoami" data-rui-user-badge style="text-decoration:none" title="View Identity &amp; LDAP Profile (WhoAmI)">
         <img class="inc-avatar-lg rui-avatar-img" id="hdrAvatar" src="/api/avatar/local-admin" alt="Avatar" />
         <div>
@@ -313,7 +314,7 @@
       <aside class="rui-sidebar">
         <div class="rui-sidebar-title">Incident Views</div>
         <button class="inc-side-link active" id="nav-incidents" onclick="setView('incidents')">
-          <span class="inc-side-left"><img class="inc-side-ico" src="/favicon.svg" alt="" /> All Incidents</span>
+          <span class="inc-side-left"><img class="inc-side-ico" src="https://ui.rohan.run.place/brand/assets/incidents/icon-128.png" alt="" /> All Incidents</span>
           <span class="inc-count-pill" id="cnt-all">0</span>
         </button>
         <button class="inc-side-link" id="nav-open" onclick="setView('open')">
@@ -321,11 +322,11 @@
           <span class="inc-count-pill" id="cnt-open">0</span>
         </button>
         <button class="inc-side-link" id="nav-alerts" onclick="setView('alerts')">
-          <span class="inc-side-left"><img class="inc-side-ico" src="/icons/status.svg" alt="" /> Alert Ingest Stream</span>
+          <span class="inc-side-left"><img class="inc-side-ico" src="https://ui.rohan.run.place/brand/assets/status/icon-128.png" alt="" /> Alert Ingest Stream</span>
           <span class="inc-count-pill" id="cnt-alerts">0</span>
         </button>
         <button class="inc-side-link" id="nav-people" onclick="setView('people')">
-          <span class="inc-side-left"><img class="inc-side-ico" src="/icons/lldap.svg" alt="" /> LDAP Responders</span>
+          <span class="inc-side-left"><img class="inc-side-ico" src="https://ui.rohan.run.place/brand/assets/user/icon-128.png" alt="" /> LDAP Responders</span>
           <span class="inc-count-pill" id="cnt-people">0</span>
         </button>
 
@@ -336,10 +337,10 @@
         <button class="inc-side-link" onclick="quickSeverity('SEV-3')"><span class="inc-side-left"><span class="badge b-blue">SEV-3</span> Minor</span><span class="inc-count-pill" id="cnt-s3">0</span></button>
 
         <div class="rui-sidebar-title" style="margin-top:14px">Runbooks &amp; Tools</div>
-        <a class="inc-side-link" href="https://internal.rohan.run.place/docs?path=incidents.md" target="_blank"><span class="inc-side-left"><img class="inc-side-ico" src="/icons/internal.svg" alt="" /> incidents.md Index</span></a>
-        <a class="inc-side-link" href="https://internal.rohan.run.place/docs?path=7-ai-agents/alerting-and-incident-response.md" target="_blank"><span class="inc-side-left"><img class="inc-side-ico" src="/icons/internal.svg" alt="" /> Alerting Runbook</span></a>
-        <a class="inc-side-link" href="https://paperclip.rohan.run.place/" target="_blank"><span class="inc-side-left"><img class="inc-side-ico" src="/icons/paperclip.svg" alt="" /> Paperclip Tasks</span></a>
-        <a class="inc-side-link" href="https://user.rohan.run.place/" target="_blank"><span class="inc-side-left"><img class="inc-side-ico" src="/icons/lldap.svg" alt="" /> LLDAP Admin</span></a>
+        <a class="inc-side-link" href="https://internal.rohan.run.place/docs?path=incidents.md" target="_blank"><span class="inc-side-left"><img class="inc-side-ico" src="https://ui.rohan.run.place/brand/assets/internal/icon-128.png" alt="" /> incidents.md Index</span></a>
+        <a class="inc-side-link" href="https://internal.rohan.run.place/docs?path=7-ai-agents/alerting-and-incident-response.md" target="_blank"><span class="inc-side-left"><img class="inc-side-ico" src="https://ui.rohan.run.place/brand/assets/internal/icon-128.png" alt="" /> Alerting Runbook</span></a>
+        <a class="inc-side-link" href="https://paperclip.rohan.run.place/" target="_blank"><span class="inc-side-left"><img class="inc-side-ico" src="https://ui.rohan.run.place/brand/assets/paperclip/icon-128.png" alt="" /> Paperclip Tasks</span></a>
+        <a class="inc-side-link" href="https://user.rohan.run.place/" target="_blank"><span class="inc-side-left"><img class="inc-side-ico" src="https://ui.rohan.run.place/brand/assets/user/icon-128.png" alt="" /> LLDAP Admin</span></a>
       </aside>
 
       <div style="min-width:0">
@@ -458,7 +459,7 @@
     <div class="inc-modal" role="dialog" aria-modal="true">
       <div class="inc-modal-head">
         <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">
-          <img class="inc-avatar-md" id="mOwnerAvatar" src="/favicon.svg" alt="" />
+          <img class="inc-avatar-md" id="mOwnerAvatar" src="https://ui.rohan.run.place/brand/assets/incidents/icon-128.png" alt="" />
           <div style="min-width:0">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
               <span class="mono" style="font-weight:700;color:#2563eb" id="mId">INC-...</span>
