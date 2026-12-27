@@ -365,7 +365,7 @@ def parse_incident_file(fpath: str, issues_map: Dict[str, Dict[str, Any]]) -> Di
     inc_id = id_m.group(1).upper() if id_m else slug.upper()
 
     def meta_field(key: str) -> str:
-        m = re.search(rf"(?im)^[-*]?\s*\*\*{key}:\*\*\s*([^\n]+)", raw)
+        m = re.search(rf"(?im)^[-*]?\s*\*\*{key}\*\*:\s*([^\n]+)", raw)
         return m.group(1).strip() if m else ""
 
     status_raw = meta_field("Status") or "Unknown"
@@ -773,9 +773,9 @@ class Handler(BaseHTTPRequestHandler):
             raw = open(fpath, "r", encoding="utf-8").read()
             now_utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
             if new_status:
-                raw = re.sub(r"(?im)^([-*]?\s*\*\*Status:\*\*\s*)([^\n]+)$", rf"\g<1>{new_status}", raw, count=1)
+                raw = re.sub(r"(?im)^([-*]?\s*\*\*Status\*\*:\s*)([^\n]+)$", rf"\g<1>{new_status}", raw, count=1)
                 if "resolv" in new_status.lower():
-                    if re.search(r"(?im)^[-*]?\s*\*\*Resolved:\*\*", raw):
+                    if re.search(r"(?im)^[-*]?\s*\*\*Resolved\*\*:", raw):
                         raw = re.sub(r"(?im)^([-*]?\s*\*\*Resolved:\*\*\s*)([^\n]+)$", rf"\g<1>{now_utc}", raw, count=1)
             add_block = f"\n\n#### Addendum {now_utc} — Update by {actor_label}\n\n{note or f'Status updated to `{new_status}`.'}\n"
             with open(fpath, "w", encoding="utf-8") as fh:
