@@ -7,8 +7,8 @@
   <link rel="icon" type="image/png" sizes="32x32" href="https://ui.rohan.run.place/brand/assets/incidents/favicon-32.png">
   <link rel="icon" type="image/x-icon" href="https://ui.rohan.run.place/brand/assets/incidents/favicon.ico">
   <link rel="apple-touch-icon" sizes="180x180" href="https://ui.rohan.run.place/brand/assets/incidents/apple-touch-icon.png">
+  <script>/* Pre-paint theme (anti-flash), matching run-ui.js getTheme(): rui_theme cookie > localStorage rui-theme > prefers-color-scheme. Runs before CSS paint. */(function(){try{var m=document.cookie.match(/(?:^|;\s*)rui_theme=(dark|light)(?:;|$)/),v=m?m[1]:localStorage.getItem("rui-theme"),t=(v==="dark"||v==="light")?v:(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t;}catch(e){}})();</script>
   <link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=20261223_global2" />
-  <script>(function(){try{var c=document.cookie,s=c.indexOf("rui_theme=dark")!==-1?"dark":c.indexOf("rui_theme=light")!==-1?"light":localStorage.getItem("rui-theme"),t=(s==="dark"||s==="light")?s:(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
   <script src="https://ui.rohan.run.place/run-ui.js?v=20261223_global2" defer></script>
   <style>
     * { box-sizing: border-box; }
@@ -30,11 +30,11 @@
     }
     .inc-avatar-sm {
       width: 28px; height: 28px; border-radius: 9999px; object-fit: cover;
-      border: 1.5px solid #cbd5e1; background: #eff6ff; flex-shrink: 0;
+      border: 1.5px solid var(--rui-border, #e2e8f0); background: var(--rui-surface-subtle, #f1f5f9); flex-shrink: 0;
     }
     .inc-avatar-md {
       width: 42px; height: 42px; border-radius: 9999px; object-fit: cover;
-      border: 2px solid #e2e8f0; background: #eff6ff; flex-shrink: 0;
+      border: 2px solid var(--rui-border, #e2e8f0); background: var(--rui-surface-subtle, #f1f5f9); flex-shrink: 0;
     }
     .inc-nav-svc {
       display: inline-flex; align-items: center; justify-content: center;
@@ -87,32 +87,58 @@
     /* Toolbar & Table */
     .inc-toolbar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-      padding: 11px 14px; border-bottom: 1px solid var(--rui-border, #e2e8f0); background: #fcfcfd;
+      padding: 11px 14px; border-bottom: 1px solid var(--rui-border, #e2e8f0);
+      background: var(--rui-surface, #ffffff); color: var(--rui-text, #0f172a);
     }
+    .inc-check-label { color: var(--rui-text-secondary, #475569); }
+    .inc-check-label input[type="checkbox"] { accent-color: var(--rui-primary, #2563eb); }
+    .inc-result-count, .inc-toolbar-note { font-size: 11.5px; color: var(--rui-text-muted, #64748b); white-space: nowrap; }
     .inc-filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1; min-width: 0; }
     .inc-search-box { position: relative; flex: 1; min-width: 210px; max-width: 360px; }
-    .inc-search-box svg { position: absolute; left: 9px; top: 8px; color: #94a3b8; pointer-events: none; }
+    .inc-search-box svg { position: absolute; left: 9px; top: 8px; color: var(--rui-text-muted, #64748b); pointer-events: none; }
     .inc-input, .inc-select {
       height: 31px; padding: 0 10px; border: 1px solid var(--rui-border, #e2e8f0);
-      border-radius: 6px; font-size: 12px; background: #fff; color: #0f172a;
+      border-radius: 6px; font-size: 12px; font-family: inherit;
+      background: var(--rui-surface-subtle, #f1f5f9); color: var(--rui-text, #0f172a);
     }
+    .inc-input::placeholder { color: var(--rui-text-muted, #64748b); }
+    .inc-input:focus, .inc-select:focus { outline: none; border-color: var(--rui-primary, #2563eb); }
     .inc-input { width: 100%; padding-left: 29px; }
 
-    table.inc-tbl { width: 100%; border-collapse: collapse; font-size: 12.3px; }
+    table.inc-tbl { width: 100%; min-width: 1080px; border-collapse: collapse; font-size: 12.3px; }
     table.inc-tbl th {
       text-align: left; font-size: 10.8px; text-transform: uppercase; letter-spacing: .04em;
-      color: #64748b; background: #f8fafc; padding: 9px 12px; border-bottom: 1px solid #e2e8f0;
+      color: var(--rui-text-muted, #64748b); background: var(--rui-surface-subtle, #f1f5f9);
+      padding: 9px 10px; border-bottom: 1px solid var(--rui-border, #e2e8f0);
       white-space: nowrap; user-select: none;
     }
     table.inc-tbl th.sortable { cursor: pointer; }
     table.inc-tbl th.sortable:hover { color: #2563eb; }
-    table.inc-tbl td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    table.inc-tbl td { padding: 9px 10px; border-bottom: 1px solid var(--rui-border, #e2e8f0); vertical-align: middle; color: var(--rui-text, #0f172a); }
     table.inc-tbl tbody tr { cursor: pointer; }
-    table.inc-tbl tbody tr:hover td { background: #f8fafc; }
+    table.inc-tbl tbody tr:hover td { background: var(--rui-surface-hover, #f1f5f9); }
+    /* Flush cards + scrollable table: Status/Actions scroll into view instead of
+       being cut off; Incident ID stays pinned while scrolling. */
+    #view-incidents, #view-alerts, #view-people { padding: 0; overflow: hidden; }
+    #view-incidents .rui-table-wrap, #view-alerts .rui-table-wrap {
+      overflow-x: auto; max-width: 100%; border: none; border-radius: 0;
+      background: var(--rui-surface, #ffffff); -webkit-overflow-scrolling: touch;
+    }
+    table.inc-tbl th:first-child, table.inc-tbl td:first-child {
+      position: sticky; left: 0; box-shadow: 1px 0 0 var(--rui-border, #e2e8f0);
+    }
+    table.inc-tbl th:first-child { z-index: 3; background: var(--rui-surface-subtle, #f1f5f9); }
+    table.inc-tbl td:first-child { z-index: 2; background: var(--rui-surface, #ffffff); }
+    .inc-title-cell { min-width: 250px; max-width: 390px; }
+    .inc-title { font-weight: 600; color: var(--rui-text, #0f172a); line-height: 1.3; overflow-wrap: anywhere; }
+    .inc-summary {
+      font-size: 11.2px; color: var(--rui-text-muted, #64748b); margin-top: 2px; line-height: 1.35;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+    }
 
-    .person-chip { display: flex; align-items: center; gap: 8px; min-width: 155px; }
-    .person-name { font-weight: 600; font-size: 12.2px; color: #0f172a; line-height: 1.2; }
-    .person-role { font-size: 10.6px; color: #64748b; line-height: 1.2; margin-top: 1px; }
+    .person-chip { display: flex; align-items: center; gap: 8px; min-width: 140px; }
+    .person-name { font-weight: 600; font-size: 12.2px; color: var(--rui-text, #0f172a); line-height: 1.2; }
+    .person-role { font-size: 10.6px; color: var(--rui-text-muted, #64748b); line-height: 1.2; margin-top: 1px; }
 
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11.4px; }
     .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
@@ -168,15 +194,16 @@
 
     .btn-sm {
       height: 30px; padding: 0 11px; border-radius: 6px; font-size: 11.8px; font-weight: 600;
-      border: 1px solid #e2e8f0; background: #fff; color: #0f172a; cursor: pointer;
+      border: 1px solid var(--rui-border, #e2e8f0); background: var(--rui-surface, #ffffff);
+      color: var(--rui-text, #0f172a); cursor: pointer;
       display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; text-decoration: none;
     }
-    .btn-sm:hover { background: #f1f5f9; }
+    .btn-sm:hover { background: var(--rui-surface-hover, #f1f5f9); }
     .btn-primary { background: #2563eb; border-color: #2563eb; color: #fff; }
     .btn-primary:hover { background: #1d4ed8; }
     .btn-white-nav { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); color: #fff; }
     .btn-white-nav:hover { background: rgba(255,255,255,0.26); }
-    .form-ctl { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 12.5px; font-family: inherit; }
+    .form-ctl { width: 100%; padding: 8px 10px; border: 1px solid var(--rui-border, #e2e8f0); border-radius: 7px; font-size: 12.5px; font-family: inherit; background: var(--rui-surface-subtle, #f1f5f9); color: var(--rui-text, #0f172a); }
   
     html[data-theme="dark"] .inc-card,
     html[data-theme="dark"] .inc-modal,
@@ -259,8 +286,9 @@
     }
     html[data-theme="dark"] .inc-tabs { border-bottom-color: var(--rui-border, #22222c) !important; }
     html[data-theme="dark"] input,
-    html[data-theme="dark"] select {
-      background: var(--rui-code-bg, #09090c) !important;
+    html[data-theme="dark"] select,
+    html[data-theme="dark"] textarea {
+      background: var(--rui-surface-subtle, #141419) !important;
       border-color: var(--rui-border, #22222c) !important;
       color: var(--rui-text, #f4f4f6) !important;
     }
@@ -382,11 +410,11 @@
               <select class="inc-select" id="ownerFilter" onchange="page=1;renderTable()">
                 <option value="">All Responders</option>
               </select>
-              <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#475569;cursor:pointer">
+              <label class="inc-check-label" style="display:inline-flex;align-items:center;gap:5px;font-size:12px;cursor:pointer">
                 <input type="checkbox" id="hideDrills" onchange="page=1;renderTable()" /> Hide drills
               </label>
             </div>
-            <div style="font-size:11.5px;color:#64748b" id="resultCount"></div>
+            <div class="inc-result-count" id="resultCount"></div>
           </div>
 
           <div class="rui-table-wrap">
@@ -445,7 +473,7 @@
               </tbody>
             </table>
           </div>
-          <div style="padding:12px 14px;border-top:1px solid #e2e8f0;font-weight:700;background:#f8fafc">Recent Ingest Events</div>
+          <div style="padding:12px 14px;border-top:1px solid var(--rui-border,#e2e8f0);font-weight:700;background:var(--rui-surface-subtle,#f1f5f9);color:var(--rui-text,#0f172a)">Recent Ingest Events</div>
           <div class="rui-table-wrap">
             <table class="inc-tbl">
               <thead>
@@ -460,7 +488,7 @@
         <section id="view-people" class="rui-card" style="display:none">
           <div class="inc-toolbar">
             <div><strong>LDAP Identity &amp; Responder Directory</strong> — Live LLDAP Avatars &amp; Roles</div>
-            <div style="font-size:11.5px;color:#64748b">Click any profile badge in header to view <a href="https://auth.rohan.run.place/whoami" target="_blank">/whoami</a></div>
+            <div class="inc-toolbar-note">Click any profile badge in header to view <a href="https://auth.rohan.run.place/whoami" target="_blank">/whoami</a></div>
           </div>
           <div class="people-grid" id="peopleGrid" aria-busy="true"><div class="rui-skel rui-skel-card"></div><div class="rui-skel rui-skel-card"></div><div class="rui-skel rui-skel-card"></div><div class="rui-skel rui-skel-card"></div></div>
         </section>
@@ -713,11 +741,11 @@
         return `<tr onclick="openIncident('${esc(x.slug)}')">
           <td>
             <div class="mono" style="font-weight:700;color:#2563eb">${esc(x.id)}</div>
-            <div style="font-size:10.5px;color:#64748b">${fmtBytes(x.size_bytes)} · ${x.addenda_count ? x.addenda_count + ' addenda' : 'single log'}</div>
+            <div style="font-size:10.5px;color:var(--rui-text-muted,#64748b)">${fmtBytes(x.size_bytes)} · ${x.addenda_count ? x.addenda_count + ' addenda' : 'single log'}</div>
           </td>
-          <td style="max-width:390px">
-            <div style="font-weight:600;color:#0f172a;line-height:1.3">${esc(x.title)}</div>
-            <div style="font-size:11.2px;color:#64748b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.summary_preview || '')}</div>
+          <td class="inc-title-cell">
+            <div class="inc-title">${esc(x.title)}</div>
+            <div class="inc-summary">${esc(x.summary_preview || '')}</div>
           </td>
           <td>${sevBadge(x.severity)}</td>
           <td>${statusBadge(x.status, x.status_raw)}</td>
@@ -731,7 +759,7 @@
             </div>
           </td>
           <td onclick="event.stopPropagation()">
-            ${pc ? `<a class="badge b-slate mono" href="${esc(pc.url)}" target="_blank" style="text-decoration:none">${esc(pc.identifier)}${pc.status ? ' · ' + esc(pc.status) : ''}</a>` : '<span style="color:#94a3b8">—</span>'}
+            ${pc ? `<a class="badge b-slate mono" href="${esc(pc.url)}" target="_blank" style="text-decoration:none">${esc(pc.identifier)}${pc.status ? ' · ' + esc(pc.status) : ''}</a>` : '<span style="color:var(--rui-text-subtle,#94a3b8)">—</span>'}
           </td>
           <td class="mono" style="white-space:nowrap;font-size:11px">${esc(x.detected)}</td>
           <td onclick="event.stopPropagation()">
@@ -741,10 +769,10 @@
             </div>
           </td>
         </tr>`;
-      }).join('') || '<tr><td colspan="8" style="text-align:center;padding:24px;color:#64748b">No incidents match the current filters</td></tr>';
+      }).join('') || '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--rui-text-muted,#64748b)">No incidents match the current filters</td></tr>';
 
       document.getElementById('pager').innerHTML = `
-        <div style="font-size:12px;color:#64748b">Page ${page} of ${totalPages}</div>
+        <div style="font-size:12px;color:var(--rui-text-muted,#64748b)">Page ${page} of ${totalPages}</div>
         <div class="rui-page-controls">
           <button class="rui-page-btn" ${page<=1?'disabled':''} onclick="page--;renderTable()">Prev</button>
           <button class="rui-page-btn" ${page>=totalPages?'disabled':''} onclick="page++;renderTable()">Next</button>
