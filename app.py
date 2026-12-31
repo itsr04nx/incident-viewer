@@ -33,6 +33,7 @@ log = logging.getLogger("homelab-incident-viewer")
 HOST = os.getenv("INCIDENT_VIEWER_BIND", "0.0.0.0")
 PORT = int(os.getenv("INCIDENT_VIEWER_PORT", "17176"))
 STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
+DIST_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dist")  # Vite build; served when present, legacy static/ is fallback/rollback
 MEMORY_DIR = os.getenv("MEMORY_DIR", "/home/ubuntu/Memory")
 INCIDENTS_DIR = os.path.join(MEMORY_DIR, "incidents")
 INDEX_FILE = os.path.join(MEMORY_DIR, "incidents.md")
@@ -616,8 +617,22 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         if path == "/":
-            idx = os.path.join(STATIC_DIR, "index.html")
+            dist_idx = os.path.join(DIST_DIR, "index.html")
+            idx = dist_idx if os.path.isfile(dist_idx) else os.path.join(STATIC_DIR, "index.html")
             self._send_bytes(200, open(idx, "rb").read(), "text/html; charset=utf-8")
+            return
+
+        if path.startswith("/assets/"):
+            fname = os.path.basename(urllib.parse.unquote(path[len("/assets/"):]))
+            if not re.match(r"^[A-Za-z0-9_.-]+$", fname):
+                self._send_json(404, {"error": "Invalid asset"})
+                return
+            fpath = os.path.join(DIST_DIR, "assets", fname)
+            if not os.path.isfile(fpath):
+                self._send_json(404, {"error": "Asset not found"})
+                return
+            ctype = {".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2"}.get(os.path.splitext(fname)[1].lower(), "application/octet-stream")
+            self._send_bytes(200, open(fpath, "rb").read(), ctype, {"Cache-Control": "public, max-age=31536000, immutable"})
             return
 
         auth = self._check_access(require_admin=False)

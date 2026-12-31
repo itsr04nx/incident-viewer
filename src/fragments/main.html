@@ -1,0 +1,147 @@
+  <main class="inc-wrap">
+    <section class="inc-kpis" id="kpiGrid" aria-busy="true"><div class="rui-skel rui-skel-card"></div><div class="rui-skel rui-skel-card"></div><div class="rui-skel rui-skel-card"></div><div class="rui-skel rui-skel-card"></div></section>
+
+    <div class="inc-shell">
+      <aside class="rui-sidebar">
+        <div class="rui-sidebar-title">Incident Views</div>
+        <button class="inc-side-link active" id="nav-incidents" onclick="setView('incidents')">
+          <span class="inc-side-left"><img class="inc-side-ico" src="https://ui.rohan.run.place/brand/assets/incidents/icon-128.png" alt="" /> All Incidents</span>
+          <span class="inc-count-pill" id="cnt-all">0</span>
+        </button>
+        <button class="inc-side-link" id="nav-open" onclick="setView('open')">
+          <span class="inc-side-left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Open / Monitoring</span>
+          <span class="inc-count-pill" id="cnt-open">0</span>
+        </button>
+        <button class="inc-side-link" id="nav-alerts" onclick="setView('alerts')">
+          <span class="inc-side-left"><img class="inc-side-ico" src="https://ui.rohan.run.place/brand/assets/status/icon-128.png" alt="" /> Alert Ingest Stream</span>
+          <span class="inc-count-pill" id="cnt-alerts">0</span>
+        </button>
+        <button class="inc-side-link" id="nav-people" onclick="setView('people')">
+          <span class="inc-side-left"><img class="inc-side-ico" src="https://ui.rohan.run.place/brand/assets/user/icon-128.png" alt="" /> LDAP Responders</span>
+          <span class="inc-count-pill" id="cnt-people">0</span>
+        </button>
+
+        <div class="rui-sidebar-title" style="margin-top:14px">Severity Filter</div>
+        <button class="inc-side-link" onclick="quickSeverity('')"><span class="inc-side-left">All Severities</span></button>
+        <button class="inc-side-link" onclick="quickSeverity('SEV-1')"><span class="inc-side-left"><span class="badge b-red">SEV-1</span> Critical</span><span class="inc-count-pill" id="cnt-s1">0</span></button>
+        <button class="inc-side-link" onclick="quickSeverity('SEV-2')"><span class="inc-side-left"><span class="badge b-amber">SEV-2</span> Major</span><span class="inc-count-pill" id="cnt-s2">0</span></button>
+        <button class="inc-side-link" onclick="quickSeverity('SEV-3')"><span class="inc-side-left"><span class="badge b-blue">SEV-3</span> Minor</span><span class="inc-count-pill" id="cnt-s3">0</span></button>
+
+        <div class="rui-sidebar-title" style="margin-top:14px">Runbooks &amp; Tools</div>
+        <a class="inc-side-link" href="https://internal.rohan.run.place/docs?path=incidents.md" target="_blank"><span class="inc-side-left"><img class="inc-side-ico" src="https://ui.rohan.run.place/brand/assets/internal/icon-128.png" alt="" /> incidents.md Index</span></a>
+        <a class="inc-side-link" href="https://internal.rohan.run.place/docs?path=7-ai-agents/alerting-and-incident-response.md" target="_blank"><span class="inc-side-left"><img class="inc-side-ico" src="https://ui.rohan.run.place/brand/assets/internal/icon-128.png" alt="" /> Alerting Runbook</span></a>
+        <a class="inc-side-link" href="https://paperclip.rohan.run.place/" target="_blank"><span class="inc-side-left"><img class="inc-side-ico" src="https://ui.rohan.run.place/brand/assets/paperclip/icon-128.png" alt="" /> Paperclip Tasks</span></a>
+        <a class="inc-side-link" href="https://user.rohan.run.place/" target="_blank"><span class="inc-side-left"><img class="inc-side-ico" src="https://ui.rohan.run.place/brand/assets/user/icon-128.png" alt="" /> LLDAP Admin</span></a>
+      </aside>
+
+      <div style="min-width:0">
+        <!-- INCIDENTS TABLE -->
+        <section id="view-incidents" class="rui-card">
+          <div class="inc-toolbar">
+            <div class="inc-filters">
+              <div class="inc-search-box">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input class="inc-input" id="searchBox" placeholder="Search INC-ID, title, ROH ticket, summary..." oninput="page=1;renderTable()" />
+              </div>
+              <select class="inc-select" id="sevFilter" onchange="page=1;renderTable()">
+                <option value="">All Severities</option>
+                <option value="SEV-1">SEV-1</option>
+                <option value="SEV-2">SEV-2</option>
+                <option value="SEV-3">SEV-3</option>
+              </select>
+              <select class="inc-select" id="statusFilter" onchange="page=1;renderTable()">
+                <option value="">All Statuses</option>
+                <option value="resolved">Resolved</option>
+                <option value="open">Open / Active</option>
+                <option value="monitoring">Monitoring</option>
+                <option value="escalated">Escalated</option>
+              </select>
+              <select class="inc-select" id="ownerFilter" onchange="page=1;renderTable()">
+                <option value="">All Responders</option>
+              </select>
+              <label class="inc-check-label" style="display:inline-flex;align-items:center;gap:5px;font-size:12px;cursor:pointer">
+                <input type="checkbox" id="hideDrills" onchange="page=1;renderTable()" /> Hide drills
+              </label>
+            </div>
+            <div class="inc-result-count" id="resultCount"></div>
+          </div>
+
+          <div class="rui-table-wrap">
+            <table class="inc-tbl">
+              <thead>
+                <tr>
+                  <th class="sortable" onclick="setSort('id')">Incident ID ↕</th>
+                  <th class="sortable" onclick="setSort('title')">Title &amp; Summary ↕</th>
+                  <th class="sortable" onclick="setSort('severity')">Severity ↕</th>
+                  <th class="sortable" onclick="setSort('status')">Status ↕</th>
+                  <th>Owner (LDAP Profile)</th>
+                  <th>Paperclip</th>
+                  <th class="sortable" onclick="setSort('detected')">Detected ↕</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="incBody" aria-busy="true">
+                <tr aria-hidden="true"><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td></tr>
+                <tr aria-hidden="true"><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td></tr>
+                <tr aria-hidden="true"><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td></tr>
+                <tr aria-hidden="true"><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td></tr>
+                <tr aria-hidden="true"><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td></tr>
+                <tr aria-hidden="true"><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="rui-pagination" id="pager" style="padding:10px 14px"></div>
+        </section>
+
+        <!-- ALERT INGEST VIEW -->
+        <section id="view-alerts" class="rui-card" style="display:none">
+          <div class="inc-toolbar">
+            <div><strong>homelab-alert-ingest</strong> — Deduplicated Monitors &amp; Wake Cooldowns</div>
+            <button class="btn-sm" onclick="loadAlerts()">Refresh Stream</button>
+          </div>
+          <div class="rui-table-wrap">
+            <table class="inc-tbl">
+              <thead>
+                <tr>
+                  <th>Target</th>
+                  <th>Source</th>
+                  <th>Severity</th>
+                  <th>Last Status</th>
+                  <th>Events</th>
+                  <th>Paperclip</th>
+                  <th>Last Wake</th>
+                  <th>Last Event</th>
+                </tr>
+              </thead>
+              <tbody id="alertsBody" aria-busy="true">
+                <tr aria-hidden="true"><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td></tr>
+                <tr aria-hidden="true"><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td></tr>
+                <tr aria-hidden="true"><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td></tr>
+                <tr aria-hidden="true"><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td><td><div class="rui-skel"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="padding:12px 14px;border-top:1px solid var(--rui-border,#e2e8f0);font-weight:700;background:var(--rui-surface-subtle,#f1f5f9);color:var(--rui-text,#0f172a)">Recent Ingest Events</div>
+          <div class="rui-table-wrap">
+            <table class="inc-tbl">
+              <thead>
+                <tr><th>Time (UTC)</th><th>Source</th><th>Target</th><th>Status</th><th>Action</th><th>Ticket</th><th>Detail</th></tr>
+              </thead>
+              <tbody id="eventsBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- LDAP RESPONDERS DIRECTORY -->
+        <section id="view-people" class="rui-card" style="display:none">
+          <div class="inc-toolbar">
+            <div><strong>LDAP Identity &amp; Responder Directory</strong> — Live LLDAP Avatars &amp; Roles</div>
+            <div class="inc-toolbar-note">Click any profile badge in header to view <a href="https://auth.rohan.run.place/whoami" target="_blank">/whoami</a></div>
+          </div>
+          <div class="people-grid" id="peopleGrid" aria-busy="true"><div class="rui-skel rui-skel-card"></div><div class="rui-skel rui-skel-card"></div><div class="rui-skel rui-skel-card"></div><div class="rui-skel rui-skel-card"></div></div>
+        </section>
+      </div>
+    </div>
+  </main>
+

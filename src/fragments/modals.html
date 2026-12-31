@@ -1,0 +1,70 @@
+  <!-- BIG INCIDENT INSPECTION MODAL -->
+  <div class="inc-modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+    <div class="inc-modal" role="dialog" aria-modal="true">
+      <div class="inc-modal-head">
+        <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">
+          <img class="inc-avatar-md" id="mOwnerAvatar" src="https://ui.rohan.run.place/brand/assets/incidents/icon-128.png" alt="" />
+          <div style="min-width:0">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="mono" style="font-weight:700;color:#2563eb" id="mId">INC-...</span>
+              <span id="mSevBadge"></span>
+              <span id="mStatusBadge"></span>
+              <span id="mTicketBadge"></span>
+            </div>
+            <h2 style="margin:3px 0 0;font-size:15.5px;font-weight:700;color:#0f172a;line-height:1.25" id="mTitle">...</h2>
+            <div style="font-size:11.5px;color:#64748b;margin-top:2px" id="mMeta"></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <a class="btn-sm" id="mDocsBtn" href="#" target="_blank">Open in Docs</a>
+          <button class="btn-sm" onclick="closeModal()">Close (Esc)</button>
+        </div>
+      </div>
+
+      <div class="inc-modal-body">
+        <div class="inc-tabs">
+          <button class="inc-tab active" id="mtab-report" onclick="switchModalTab('report')">Structured Report</button>
+          <button class="inc-tab" id="mtab-alerts" onclick="switchModalTab('alerts')">Alerts &amp; Paperclip</button>
+          <button class="inc-tab" id="mtab-raw" onclick="switchModalTab('raw')">Raw Markdown &amp; Update</button>
+        </div>
+        <div id="mpane-report"></div>
+        <div id="mpane-alerts" style="display:none"></div>
+        <div id="mpane-raw" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE INCIDENT MODAL -->
+  <div class="inc-modal-backdrop" id="createBackdrop" onclick="if(event.target===this) closeCreateModal()">
+    <div class="inc-modal inc-modal-sm" role="dialog" aria-modal="true">
+      <div class="inc-modal-head">
+        <div>
+          <strong style="font-size:15px">Log New Incident</strong>
+          <div style="font-size:11.5px;color:#64748b">Creates <code>Memory/incidents/INC-YYYY-MM-DD-NN.md</code> &amp; updates <code>incidents.md</code> index</div>
+        </div>
+        <button class="btn-sm" onclick="closeCreateModal()">Close</button>
+      </div>
+      <div class="inc-modal-body">
+        <form onsubmit="submitNewIncident(event)" style="display:grid;gap:10px">
+          <div><label style="font-weight:600;font-size:12px">Title *</label><input class="form-ctl" id="cTitle" required placeholder="e.g., Ingress gateway high latency on a1" /></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+            <div><label style="font-weight:600;font-size:12px">Severity</label>
+              <select class="form-ctl" id="cSev"><option>SEV-1</option><option selected>SEV-2</option><option>SEV-3</option></select>
+            </div>
+            <div><label style="font-weight:600;font-size:12px">Status</label>
+              <select class="form-ctl" id="cStatus"><option>Investigating</option><option>Monitoring</option><option>Resolved</option></select>
+            </div>
+            <div><label style="font-weight:600;font-size:12px">Paperclip Ticket</label><input class="form-ctl" id="cTicket" placeholder="ROH-..." /></div>
+          </div>
+          <div><label style="font-weight:600;font-size:12px">Owner (LDAP / Responder)</label><input class="form-ctl" id="cOwner" placeholder="IT Admin Agent or your name" /></div>
+          <div><label style="font-weight:600;font-size:12px">Summary</label><textarea class="form-ctl" id="cSummary" rows="3"></textarea></div>
+          <div><label style="font-weight:600;font-size:12px">Evidence &amp; Initial Actions</label><textarea class="form-ctl" id="cEvidence" rows="3"></textarea></div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
+            <button type="button" class="btn-sm" onclick="closeCreateModal()">Cancel</button>
+            <button type="submit" class="btn-sm btn-primary">Create Incident File</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+

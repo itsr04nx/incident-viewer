@@ -1,0 +1,31 @@
+
+  <header class="rui-navbar rui-navbar-brand">
+    <a class="rui-brand" href="/">
+      <div class="rui-brand-logo" style="background:transparent!important;border:none!important;padding:0!important;box-shadow:none!important;width:34px;height:34px;"><img src="https://ui.rohan.run.place/brand/assets/incidents/icon-128.png" width="34" height="34" alt="" style="display:block;width:34px;height:34px;object-fit:contain;" /></div>
+      <div>
+        <h1 class="rui-brand-title">Firm Incident Viewer</h1>
+        <p class="rui-brand-sub"><span class="rui-dot rui-dot-success"></span> <span id="hdrStatus">Loading incident archive…</span></p>
+      </div>
+    </a>
+    <div class="rui-nav-actions">
+      <button class="btn-sm btn-white-nav" id="newIncBtn" onclick="openCreateModal()" style="display:none">+ Log Incident</button>
+      <button class="rui-icon-btn rui-icon-btn-nav" onclick="reloadAll()" title="Refresh Incidents &amp; Alerts" aria-label="Refresh">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      </button>
+      <a class="inc-nav-svc" href="https://status.rohan.run.place/" target="_blank" title="System Status"><img src="https://ui.rohan.run.place/brand/assets/status/icon-128.png" alt="Status" /></a>
+      <a class="inc-nav-svc" href="https://paperclip.rohan.run.place/" target="_blank" title="Paperclip Orchestrator"><img src="https://ui.rohan.run.place/brand/assets/paperclip/icon-128.png" alt="Paperclip" /></a>
+      <a class="inc-nav-svc" href="https://db.rohan.run.place/" target="_blank" title="Firm DB Explorer"><img src="https://ui.rohan.run.place/brand/assets/db/icon-128.png" alt="DB Explorer" /></a>
+      <a class="inc-nav-svc" href="https://ai.rohan.run.place/" target="_blank" title="Firm AI Gateway"><img src="https://ui.rohan.run.place/brand/assets/ai-gateway/icon-128.png" alt="AI Gateway" /></a>
+      <a class="inc-nav-svc" href="https://jobs.rohan.run.place/" target="_blank" title="Scheduled Jobs"><img src="https://ui.rohan.run.place/brand/assets/jobs/icon-128.png" alt="Jobs" /></a>
+      <a class="inc-nav-svc" href="https://internal.rohan.run.place/docs?path=incidents.md" target="_blank" title="Docs Index"><img src="https://ui.rohan.run.place/brand/assets/internal/icon-128.png" alt="Docs" /></a>
+      <a class="inc-nav-svc" href="https://auth.rohan.run.place/" target="_blank" title="Authelia Portal"><img src="https://ui.rohan.run.place/brand/assets/myapps/icon-128.png" alt="Portal" /></a>
+      <a class="rui-user-badge" id="userBadge" href="https://auth.rohan.run.place/whoami" data-rui-user-badge style="text-decoration:none" title="View Identity &amp; LDAP Profile (WhoAmI)">
+        <img class="inc-avatar-lg rui-avatar-img" id="hdrAvatar" src="/api/avatar/local-admin" alt="Avatar" />
+        <div>
+          <div class="rui-user-name" id="hdrUserName">Loading…</div>
+          <div class="rui-user-role" id="hdrUserRole">LDAP Profile</div>
+        </div>
+      </a>
+    </div>
+  </header>
+

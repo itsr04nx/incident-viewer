@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Firm Incident Viewer — Rohan Run Place</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="https://ui.rohan.run.place/brand/assets/incidents/favicon-32.png">
+  <link rel="icon" type="image/x-icon" href="https://ui.rohan.run.place/brand/assets/incidents/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="https://ui.rohan.run.place/brand/assets/incidents/apple-touch-icon.png">
+  <script>/* Pre-paint theme (anti-flash), matching run-ui.js getTheme(): rui_theme cookie > localStorage rui-theme > prefers-color-scheme. Runs before CSS paint. */(function(){try{var m=document.cookie.match(/(?:^|;\s*)rui_theme=(dark|light)(?:;|$)/),v=m?m[1]:localStorage.getItem("rui-theme"),t=(v==="dark"||v==="light")?v:(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t;}catch(e){}})();</script>
+  <link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=20261223_global2" />
+  <script src="https://ui.rohan.run.place/run-ui.js?v=20261223_global2" defer></script>
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>
